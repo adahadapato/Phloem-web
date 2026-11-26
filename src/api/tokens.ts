@@ -4,11 +4,15 @@
  * Where they live:
  * - "Remember me" ON  → localStorage: still signed in after the browser closes.
  * - "Remember me" OFF → sessionStorage: survives a page refresh, gone when the tab closes.
+ * - Sellers, couriers, admins and staff (`sessionKind` Seller / Staff from the API) ALWAYS use sessionStorage,
+ *   whatever "Remember me" says, and the site signs them out after `lockAfterMinutes` without use
+ *   (state/useIdleLock).
  *
  * Security note: anything in browser storage can be read by a script running on the page, so the site must never
  * load untrusted scripts. A safer later step is for the API to keep the refresh token in an http-only cookie.
  */
 import type { AuthTokensDto } from './contracts/dtos'
+import type { SessionKind } from './contracts/enums'
 
 /** Renew this long before the access token runs out. */
 const RENEW_EARLY_MS = 60_000
@@ -25,6 +29,10 @@ interface StoredTokens {
   permissions?: string[]
   /** Staff countries from the backend ("*" = all). */
   countries?: string[]
+  /** Buyer / Seller / Staff; missing in older sign-ins (= Buyer). */
+  sessionKind?: SessionKind | null
+  /** Minutes without use before signing out (sellers, staff); missing = no lock. */
+  lockAfterMinutes?: number | null
 }
 
 let current: StoredTokens | null = null
@@ -98,6 +106,16 @@ export const tokens = {
     return !current || current.accessTokenExpiresAt - Date.now() < RENEW_EARLY_MS
   },
 
+  /** True for sellers, couriers, admins and staff: never kept after the tab closes, and the idle lock applies. */
+  get isStrict(): boolean {
+    return !!current?.sessionKind && current.sessionKind !== 'Buyer'
+  },
+
+  /** Minutes without use before the site signs them out; null for buyers. */
+  get lockAfterMinutes(): number | null {
+    return current?.lockAfterMinutes ?? null
+  },
+
   /** True when the tokens are kept after the browser closes. */
   get remember(): boolean {
     return remember
@@ -117,8 +135,11 @@ export const tokens = {
       roles: dto.roles ?? [],
       permissions: dto.permissions ?? [],
       countries: dto.countries ?? [],
+      sessionKind: dto.sessionKind ?? null,
+      lockAfterMinutes: dto.lockAfterMinutes ?? null,
     }
-    remember = rememberMe
+    // Sellers and staff: only until the tab closes (also moves a buyer who just became a seller out of localStorage)
+    remember = rememberMe && !tokens.isStrict
     persist()
   },
 

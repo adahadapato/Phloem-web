@@ -5,7 +5,7 @@
 import type {
   AiCallOutcome, AiProvider, CatalogGroup, ChatRole, ContentReviewStatus, ModerationKind, ModerationState, ModerationVerdict, ReviewKind, ReviewStatus, ContactMessageStatus, ContactTopic, Country, Currency, DeliverySpeed, DeliveryWindow,
   DeliveryKind, DishCategory, DocumentStatus, HandoverMethod, LegalDocumentType, OrderActorKind, OrderEventKind, OrderStatus, SeoPageKind, SeoPageStatus, ParcelItemRuleKind,
-  PendingChangeKind, PendingChangeStatus, ShipmentItemCategory, ShipmentStatus, StaffAction, VendorDocumentType,
+  PendingChangeKind, PendingChangeStatus, SessionKind, ShipmentItemCategory, ShipmentStatus, StaffAction, VendorDocumentType,
   VendorStatus, ParcelBoxKind, ParcelDelivery, ParcelHandOver, TownSource,
 } from './enums'
 
@@ -30,6 +30,13 @@ export interface AuthTokensDto {
   permissions?: string[] | null
   /** The countries they cover as staff ("*" = every country), e.g. ["Ghana"]. */
   countries?: string[] | null
+  /**
+   * How strict the sign-in is (API, 26 Nov 2026): Seller and Staff sign-ins are never kept after the tab closes and
+   * lock after `lockAfterMinutes` without use; the API also ends them 7 days / 12 hours after signing in.
+   */
+  sessionKind?: SessionKind | null
+  /** Minutes without use before the site signs a seller / staff member out; null for buyers. */
+  lockAfterMinutes?: number | null
 }
 
 /** One country from GET /api/countries. Send `country` back to the API; show the rest. */

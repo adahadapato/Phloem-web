@@ -138,3 +138,6 @@ export type ModerationState = 'WaitingForAi' | 'WaitingForPerson' | 'DoneByAi' |
 
 /** Which side of an order chat someone is on (same as the API's `ChatRole`). */
 export type ChatRole = 'Customer' | 'Seller'
+
+/** How strict a sign-in is (API `SessionKind`): Buyer as before; Seller (sellers, couriers) and Staff (admins, staff). */
+export type SessionKind = 'Buyer' | 'Seller' | 'Staff'

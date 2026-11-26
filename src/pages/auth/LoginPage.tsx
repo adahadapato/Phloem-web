@@ -29,10 +29,13 @@ export default function LoginPage() {
   const [code, setCode] = useState('')
   const [challengeToken, setChallengeToken] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-  // After "Change password" every device is signed out; say why
+  // After "Change password" every device is signed out, and sellers / staff are signed out after a while without
+  // use (useIdleLock): say why
   const [status, setStatus] = useState<Status>(params.get('changed') === '1'
     ? { text: 'Your password has been changed. Please log in with your new password.', isError: false }
-    : null)
+    : params.get('reason') === 'idle'
+      ? { text: 'For your security you were signed out after a while without use. Please log in again.', isError: false }
+      : null)
   const [error, setError] = useState<ApiError | null>(null)
 
   /** Signed in: show the person, then go on. 2FA needed: switch the card to the code. */
@@ -132,6 +135,9 @@ export default function LoginPage() {
               </label>
               <button type="button" className={styles.linkButton} onClick={onForgot}>Forgot password?</button>
             </div>
+            <p className="muted" style={{ fontSize: 13, margin: 0 }}>
+              Sellers, couriers and Phloem staff stay signed in only until the tab closes.
+            </p>
 
             <Button type="submit" full busy={busy} busyText="Signing in…">Log in</Button>
           </form>

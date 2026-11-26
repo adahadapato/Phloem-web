@@ -167,7 +167,7 @@ Phloem-web/
 │   ├── routes.tsx           every address, lazy-loaded pages, guards
 │   ├── api/
 │   │   ├── client.ts        the one HTTP client: tokens, renewal, timeouts, ProblemDetails → ApiError
-│   │   ├── tokens.ts        sign-in tokens (localStorage with "Remember me", else sessionStorage)
+│   │   ├── tokens.ts        sign-in tokens (localStorage with "Remember me", else sessionStorage; sellers / staff always sessionStorage)
 │   │   ├── apiError.ts      ApiError, ApiResult, unwrap()
 │   │   ├── apiQuery.ts      withQuery() for query strings
 │   │   ├── config.ts        the API address
@@ -254,6 +254,11 @@ works.
 
 - Tokens live in **localStorage** when "Remember me" is ticked, otherwise in **sessionStorage** (gone when the tab
   closes). On start, a kept sign-in is restored before protected pages render (no "Log in" flash).
+- **Sellers, couriers and staff** (API `sessionKind` Seller / Staff, 26 Nov 2026): always **sessionStorage**, whatever
+  "Remember me" says, and `state/useIdleLock` (in `PageShell`) signs them out after `lockAfterMinutes` without a
+  click, key, tap or scroll in any Phloem tab (15 min staff, 60 min sellers; API settings), then opens
+  `/login?reason=idle&returnTo=…`. The API also ends their sign-in 12 h (staff) / 7 days (sellers) after logging in.
+  Buyers are unchanged.
 - `useSession()` gives `status`, `profile`, `isAdmin`, `isSeller`, `isInRole()`, `refreshProfile()` and `logout()`.
 
 ### 8.3 Country, basket and Terms
