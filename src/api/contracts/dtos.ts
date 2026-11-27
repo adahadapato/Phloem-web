@@ -461,6 +461,10 @@ export interface DishDetailsDto {
   shopName: string
   isVerifiedShop: boolean
   shopLogoUrl: string | null
+  /** How the dish NAME is said ("WAH-chay"), from the dish list; missing / null when not set (27 Nov 2026). */
+  pronunciationGuide?: string | null
+  /** The recording of the name (🔊); missing / null when there isn't one. */
+  pronunciationAudioUrl?: string | null
 }
 
 // ───────────────────────────── Parcels ─────────────────────────────
@@ -877,6 +881,10 @@ export interface DishCatalogItemDto {
   minPrice: number | null
   maxPrice: number | null
   currency: Currency | null
+  /** How the name is said ("WAH-chay"); null when staff haven't added it. */
+  pronunciationGuide?: string | null
+  /** The recording of the name (🔊); null when there isn't one. */
+  pronunciationAudioUrl?: string | null
 }
 
 /** GET /api/shops/mine/delivery-fee: my fee and the range allowed in my country. */
@@ -1016,6 +1024,12 @@ export interface AdminDishCatalogDto {
   category: DishCategory
   group: CatalogGroup
   priceRanges: DishPriceRangeDto[]
+  /** How the name is said ("WAH-chay"). */
+  pronunciationGuide?: string | null
+  /** Other spellings / mishearings that search also matches ("whatchy"). */
+  aliases?: string[] | null
+  /** The recording of the name (🔊). */
+  pronunciationAudioUrl?: string | null
 }
 
 /** A dish name a seller suggested, waiting for a decision. */

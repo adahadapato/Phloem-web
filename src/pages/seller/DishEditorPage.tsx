@@ -13,6 +13,7 @@ import { Button } from '../../components/ui/Button'
 import { Field } from '../../components/ui/Field'
 import { dishCategories } from '../../components/ui/labels'
 import { Price } from '../../components/ui/Price'
+import { SayName } from '../../components/ui/SayName'
 import { StatusBanner } from '../../components/ui/StatusBanner'
 import { SellerHeader } from './SellerParts'
 import { useTermsPrompt } from '../../state/TermsContext'
@@ -277,7 +278,10 @@ function Editor({ dish, catalog, country }: { dish: MyDishDto | null; catalog: D
           {picked && !picking ? (
             <div className={styles.pickedName}>
               <div>
-                <strong>{picked.name}</strong>
+                <strong>
+                  {picked.name}{' '}
+                  <SayName name={picked.name} guide={picked.pronunciationGuide} audioUrl={picked.pronunciationAudioUrl} />
+                </strong>
                 <span className="muted">
                   {dishCategories.find((c) => c.value === picked.category)?.label}
                   {picked.hasPriceRange && picked.minPrice !== null && picked.maxPrice !== null && (
@@ -310,7 +314,11 @@ function Editor({ dish, catalog, country }: { dish: MyDishDto | null; catalog: D
                       {items.map((c) => (
                         <button key={c.id} type="button" role="option" aria-selected={c.id === catalogId}
                                 className={styles.pickerItem} disabled={!c.hasPriceRange} onClick={() => pick(c)}>
-                          <span>{c.name}</span>
+                          <span>
+                            {c.name}
+                            {c.pronunciationGuide && <span className="muted"> · <em>{c.pronunciationGuide}</em></span>}
+                            {c.pronunciationAudioUrl && <span aria-label="has a recording"> 🔊</span>}
+                          </span>
                           <span className="muted">
                             {c.hasPriceRange && c.minPrice !== null && c.maxPrice !== null && c.currency
                               ? <><Price amount={c.minPrice} currency={c.currency} className={styles.plain} />

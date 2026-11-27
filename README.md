@@ -62,14 +62,17 @@ prices, orders and texts.
 
 **Sellers** — become a seller (with "I agree to the Seller terms"), seller dashboard, incoming orders
 (accept / decline / send out with a courier or "I'll deliver it myself" / change courier), dishes with photos and
-allowed price ranges, shop settings (logo, cover, delivery fee, order cut-off, documents).
+allowed price ranges, shop settings (logo, cover, delivery fee, order cut-off, documents). The dish-name picker
+shows how each name is said (written guide, 🔊 `components/ui/SayName`).
 
 **Couriers** — **My deliveries** (`/deliveries`, also for sellers): what to collect where, who to call, the address
 (opens Google Maps), and **Delivered** with a photo (on a phone the button opens the camera), how it was handed over
 and an optional note. Customers see the photo as **Proof of delivery** on their order and parcel pages.
 
 **Admins** — **Admin dashboard**: overview, shops (review, approve, documents), users (roles, suspend), dish names
-(organised by country), pricing (commission, delivery fees, delivery times), shipping (routes, parcels at the hub,
+(organised by country; each name's side panel also has **how it's said**: record in the browser as WAV
+(`admin/dishes/wavRecorder`) or upload m4a / mp3 / wav, listen, remove; the written guide; other spellings that typed
+and voice search also match — `admin/dishes/PronunciationPanel`), pricing (commission, delivery fees, delivery times), shipping (routes, parcels at the hub,
 what can be sent), Terms & Help (publish new versions with a live preview, see how many people have accepted), and
 **Contact messages**. **Support agents** see only Contact messages.
 

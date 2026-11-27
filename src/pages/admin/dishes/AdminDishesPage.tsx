@@ -8,11 +8,13 @@ import {
 } from '../../../api/services/adminService'
 import { Button } from '../../../components/ui/Button'
 import { CountryFlag } from '../../../components/ui/CountryFlag'
+import { SayName } from '../../../components/ui/SayName'
 import { catalogGroupText, dishCategories } from '../../../components/ui/labels'
 import { StatusBanner } from '../../../components/ui/StatusBanner'
 import { useCountry } from '../../../state/CountryContext'
 import styles from '../Admin.module.css'
 import { AdminHead, AiAdviceNote } from '../AdminParts'
+import { PronunciationPanel } from './PronunciationPanel'
 
 type Message = { text: string; isError: boolean } | null
 /** The price being changed: one dish in one country. `unusual` = asked "save anyway?" once. */
@@ -47,7 +49,8 @@ const isUnusual = (usual: number | null, min: number, max: number) =>
  *   <li><b>Suggested by sellers</b>: approve or reject new names.</li>
  *   <li><b>Prices by country</b>: a chip per country with "n of N priced"; pick one to see every dish name with its
  *   range in that country's currency, edit it in place, or show only the names still missing a price there.</li>
- *   <li><b>All countries</b> on a dish opens a side panel listing its price in every country, one under the other.</li>
+ *   <li><b>All countries</b> on a dish opens a side panel listing its price in every country, one under the other,
+ *   and how the name is said (recording, written guide, other spellings for search: PronunciationPanel).</li>
  * </list>
  * A price far from the country's usual prices (probably the wrong currency) is flagged, and saving one asks first.
  */
@@ -277,12 +280,15 @@ export default function AdminDishesPage() {
               {shown.map((d) => (
                 <div key={d.id} className={styles.priceRow}>
                   <span className={styles.rowText}>
-                    <strong>{d.name}</strong>
+                    <strong>
+                      {d.name}{' '}
+                      <SayName name={d.name} guide={d.pronunciationGuide} audioUrl={d.pronunciationAudioUrl} />
+                    </strong>
                     <span className="muted">{categoryText(d.category)} · {catalogGroupText[d.group]}</span>
                   </span>
                   <span>{priceCell(d, country)}</span>
                   <button type="button" className={styles.allCountries} onClick={() => { setDishPanel(d.id); setEditing(null) }}>
-                    All countries ({d.priceRanges.length}/{countries.length}) ›
+                    All countries ({d.priceRanges.length}/{countries.length}) · how it’s said ›
                   </button>
                 </div>
               ))}
@@ -316,6 +322,7 @@ export default function AdminDishesPage() {
                 </li>
               ))}
             </ul>
+            <PronunciationPanel key={panelDish.id} dish={panelDish} />
           </aside>
         </div>
       )}

@@ -5,7 +5,7 @@
  */
 import type { ApiResult } from '../apiError'
 import { withQuery } from '../apiQuery'
-import { del, get, post, put } from '../client'
+import { del, get, post, put, upload } from '../client'
 import type { ParcelBoxInputDto } from '../contracts/commands'
 import type {
   AdminDishCatalogDto, AdminDishSuggestionDto, AdminOrderDetailsDto, AdminOrderSummaryDto, AdminShopDetailsDto, AdminShopDto, AdminShopStatsDto, AdminUserDto,
@@ -115,6 +115,18 @@ export const rejectDishName = (id: string) => post(`${dishNames}/${encodeURIComp
 /** Set a name's price range in one country; returns how many dishes now need a new price (their sellers are emailed). */
 export const setPriceRange = (id: string, country: Country, minPrice: number, maxPrice: number): Promise<ApiResult<number>> =>
   put<number>(`${dishNames}/${encodeURIComponent(id)}/price-ranges/${country}`, { minPrice, maxPrice })
+
+/** Sets how a dish name sounds ("WAH-chay") and its other spellings (max 10), which search also matches. */
+export const setDishPronunciation = (id: string, pronunciationGuide: string | null, aliases: string[]) =>
+  put(`${dishNames}/${encodeURIComponent(id)}/pronunciation`, { pronunciationGuide, aliases })
+
+/** Uploads the dish name said properly (m4a, mp3 or wav, max 2 MB); returns its link. Replaces any earlier one. */
+export const uploadDishPronunciation = (id: string, file: File) =>
+  upload<string>('POST', `${dishNames}/${encodeURIComponent(id)}/pronunciation/audio`, 'file', file)
+
+/** Removes the dish name's recording. */
+export const removeDishPronunciation = (id: string) =>
+  del(`${dishNames}/${encodeURIComponent(id)}/pronunciation/audio`)
 
 // ───────────────────────────── Pricing ─────────────────────────────
 
