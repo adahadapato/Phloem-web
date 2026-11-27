@@ -44,6 +44,8 @@ prices, orders and texts.
   signed out or new, "Popular in Ghana".
 - **Explore** (dishes by country, category, search with predictions, sort, pages) and **Shops** (each shop's page
   with its menu).
+- **🔊 on dish cards**: when staff recorded how a dish name is said, a 🔊 on the card's photo plays it
+  (`components/ui/DishCard` + `playClip`).
 - A **basket** that remembers dishes from several shops and countries, with a floating basket bar.
 - **Track a parcel** by tracking number, **About**, **Terms & Conditions**, **Privacy Policy**, **Help & support**
   (with "Need help?" links on the pages where people get stuck) and **Contact us** (form + phone, WhatsApp, email,

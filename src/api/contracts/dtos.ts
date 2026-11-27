@@ -133,6 +133,10 @@ export interface DishCardDto {
   vendorId: string
   vendorName: string
   isVerifiedShop: boolean
+  /** How the dish NAME is said ("WAH-chay"); missing / null when not set (27 Nov 2026). */
+  pronunciationGuide?: string | null
+  /** The recording of the name (🔊 on the card); missing / null when there isn't one. */
+  pronunciationAudioUrl?: string | null
 }
 
 /** A suggested dish: the usual card, plus the short reason shown on it ("Often ordered with Jollof Rice"). */

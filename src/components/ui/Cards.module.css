@@ -94,6 +94,34 @@
   color: var(--brand-star);
 }
 
+/* 🔊 how the dish name is said: top-left of the photo, above the card's link */
+.soundBadge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.9);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgb(7 15 25 / 0.2);
+}
+
+.soundBadge:hover {
+  background: var(--white);
+}
+
+.soundBadge:focus-visible {
+  outline: 2px solid var(--brand-green);
+  outline-offset: 2px;
+}
+
 .body {
   display: flex;
   flex: 1;

@@ -3,6 +3,7 @@ import type { DishCardDto } from '../../api/contracts/dtos'
 import { useCart } from '../../state/CartContext'
 import { ApiImage } from './ApiImage'
 import styles from './Cards.module.css'
+import { playClip } from './playClip'
 import { Price } from './Price'
 import { QuantityStepper } from './QuantityStepper'
 
@@ -12,6 +13,7 @@ import { QuantityStepper } from './QuantityStepper'
  * In lists the whole card opens the dish's shop (an invisible link over the card, with the basket buttons above
  * it); on the shop's own page (`onShopPage`) only the basket buttons do something.
  * A suggested dish also shows why it was picked (`reason`, e.g. "Often ordered with Jollof Rice").
+ * When staff recorded how the dish name is said, a 🔊 sits on the photo's top-left corner (above the card link).
  */
 export function DishCard({ dish, onShopPage = false, reason }: { dish: DishCardDto; onShopPage?: boolean; reason?: string }) {
   const cart = useCart()
@@ -28,6 +30,14 @@ export function DishCard({ dish, onShopPage = false, reason }: { dish: DishCardD
             ? <><span className={styles.star} aria-hidden="true">★</span> {dish.rating.toFixed(1)}</>
             : 'New'}
         </span>
+        {dish.pronunciationAudioUrl && (
+          <button type="button" className={styles.soundBadge}
+                  aria-label={`Hear how “${dish.name}” is said${dish.pronunciationGuide ? `: ${dish.pronunciationGuide}` : ''}`}
+                  title={dish.pronunciationGuide ?? 'Hear how it’s said'}
+                  onClick={() => void playClip(dish.pronunciationAudioUrl!)}>
+            🔊
+          </button>
+        )}
       </div>
       <div className={styles.body}>
         {onShopPage ? (
