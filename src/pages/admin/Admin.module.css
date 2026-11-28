@@ -4,13 +4,21 @@
   grid-template-columns: 220px minmax(0, 1fr);
   gap: 28px;
   align-items: start;
-  padding-block: 24px 48px;
+  /* The bottom space is inside the page column (below), so the menu has room to stay put right to the end */
+  padding-block: 24px 0;
 }
 
 /* ── Menu ── */
 .side {
   position: sticky;
   top: calc(var(--header-height) + 16px);
+  /* Stays in view while the page scrolls; if it's still taller than the window, it scrolls by itself */
+  max-height: calc(100vh - var(--header-height) - 32px);
+  max-height: calc(100dvh - var(--header-height) - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.25) transparent;
   padding: 16px 12px;
   border-radius: 18px;
   background: var(--brand-dark);
@@ -30,6 +38,73 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+
+/* Sections (Marketplace, People…) that open and close */
+.navGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgb(255 255 255 / 0.1);
+}
+
+.navGroupHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--brand-gold);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-align: left;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.navGroupHead:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.08);
+}
+
+.navGroupHead:disabled {
+  cursor: default;
+}
+
+.navGroupHead:focus-visible {
+  outline: 2px solid var(--brand-gold);
+  outline-offset: 2px;
+}
+
+.navGroupHead .navCount {
+  min-width: 20px;
+  height: 20px;
+  letter-spacing: 0;
+}
+
+.navChevron {
+  margin-left: auto;
+  font-size: 11px;
+}
+
+.navGroupHead .navCount + .navChevron {
+  margin-left: 0;
+}
+
+.navGroupItems {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.navGroupItems[hidden] {
+  display: none;
 }
 
 .navLink {
@@ -91,6 +166,7 @@ h2 .navCount {
 
 .main {
   min-width: 0;
+  padding-bottom: 96px;
 }
 
 /* ── Page heads ── */
@@ -646,8 +722,21 @@ h2 .navCount {
 
   .side {
     position: static;
+    max-height: none;
+    overflow: visible;
     padding: 8px;
     border-radius: 14px;
+  }
+
+  /* Phones: one row of chips, every page, no sections */
+  .navGroup,
+  .navGroupItems,
+  .navGroupItems[hidden] {
+    display: contents;
+  }
+
+  .navGroupHead {
+    display: none;
   }
 
   .sideTitle {

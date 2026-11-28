@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Navigate, NavLink, Outlet, useLocation } from 'react-router'
+import { Navigate, Outlet, useLocation } from 'react-router'
 import { unwrap } from '../../api/apiError'
 import { Permissions } from '../../api/contracts/permissions'
 import { getContactMessages, getDishSuggestions, getShopStats } from '../../api/services/adminService'
@@ -10,6 +10,7 @@ import { getAdminChats } from '../../api/services/chatService'
 import { useSession } from '../../state/SessionContext'
 import styles from './Admin.module.css'
 import { ADMIN_MENU, APPROVALS, menuTarget, pagePermission } from './adminAccess'
+import { AdminMenu } from './AdminMenu'
 
 /**
  * The admin area: a menu on the left on a big screen (a row of chips that scrolls sideways on a phone), and the page
@@ -79,7 +80,6 @@ export default function AdminLayout() {
     '/admin/messages': inbox.data?.newCount ?? 0,
   }
   const menu = ADMIN_MENU.filter((m) => hasPermission(m.permission))
-  const link = ({ isActive }: { isActive: boolean }) => (isActive ? `${styles.navLink} ${styles.navOn}` : styles.navLink)
 
   // A page this person can't use: go to their first page instead
   const needed = pagePermission(location.pathname)
@@ -92,16 +92,7 @@ export default function AdminLayout() {
     <div className={`container ${styles.layout}`}>
       <aside className={styles.side}>
         <p className={styles.sideTitle}>{isAdmin ? 'Admin' : 'Staff'}</p>
-        <nav aria-label="Admin" className={styles.nav}>
-          {menu.map((m) => (
-            <NavLink key={m.to} to={menuTarget(m, hasPermission)} end={m.end} className={link}>
-              <span aria-hidden="true">{m.icon}</span> {m.label}
-              {!!counts[m.to] && (
-                <span className={styles.navCount} aria-label={`${counts[m.to]} waiting`}>{counts[m.to]}</span>
-              )}
-            </NavLink>
-          ))}
-        </nav>
+        <AdminMenu menu={menu} counts={counts} />
       </aside>
       <div className={styles.main}>
         {menu.length === 0 ? (
