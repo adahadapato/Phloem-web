@@ -22,6 +22,16 @@ export function DeliveryProofCard({ proof }: { proof: DeliveryProofDto | null | 
         <img src={url} alt={`Delivery photo: ${proof.summary}`} className={styles.photo} loading="lazy" />
       </a>
       <p className={styles.summary}>{proof.summary}</p>
+      {proof.latitude != null && proof.longitude != null && (
+        <p className={styles.meta}>
+          📍 Courier's phone at hand-over (staff only):{' '}
+          <a href={`https://www.google.com/maps/search/?api=1&query=${proof.latitude},${proof.longitude}`}
+             target="_blank" rel="noreferrer">
+            open the map
+          </a>
+          {proof.accuracyMeters != null && ` (within about ${Math.round(proof.accuracyMeters)} m)`}
+        </p>
+      )}
       {proof.note && <p className={styles.note}>“{proof.note}”</p>}
       <p className={styles.meta}>
         Delivered {dateTimeText(proof.deliveredAt)}{proof.courierName && ` by ${proof.courierName}`}

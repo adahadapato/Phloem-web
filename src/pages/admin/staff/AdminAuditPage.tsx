@@ -43,6 +43,7 @@ const ACTIONS: { value: StaffAction; label: string }[] = [
   { value: 'CourierVehicleViewed', label: "Opened a courier's vehicle" },
   { value: 'CourierVehicleApproved', label: "Approved a courier's vehicle" },
   { value: 'CourierVehicleRejected', label: "Didn't approve a courier's vehicle" },
+  { value: 'CourierConcernClosed', label: 'Dealt with a "This isn\'t my courier" alert' },
   { value: 'SeoEdited', label: "Changed a page's search text" },
   { value: 'SeoRewritten', label: 'Asked AI to rewrite a page\'s search text' },
   { value: 'ChangeProposed', label: 'Asked for a second person' },

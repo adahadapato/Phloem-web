@@ -193,3 +193,13 @@
   font-weight: 700;
   font-size: 14px;
 }
+
+.doorWord {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fffaeb;
+  color: #7a2e0e;
+  font-size: 14px;
+  line-height: 1.5;
+}

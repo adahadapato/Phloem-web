@@ -159,3 +159,21 @@
     grid-template-columns: 1fr;
   }
 }
+
+.alertBanner {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fef3f2;
+  color: #b42318;
+  font-weight: 700;
+}
+
+.linkButton {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

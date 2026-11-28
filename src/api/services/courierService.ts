@@ -7,7 +7,7 @@ import type { ApiResult } from '../apiError'
 import { withQuery } from '../apiQuery'
 import { get, post } from '../client'
 import type {
-  CourierRegistrationDetailsDto, CourierRegistrationSummaryDto, CourierVehicleDetailsDto, CourierVehicleSummaryDto,
+  CourierConcernDto, CourierRegistrationDetailsDto, CourierRegistrationSummaryDto, CourierVehicleDetailsDto, CourierVehicleSummaryDto,
   PagedResult,
 } from '../contracts/dtos'
 import type { CourierDocumentType, CourierRegistrationStatus, VehicleCheckStatus } from '../contracts/enums'
@@ -61,3 +61,20 @@ export const approveCourierVehicle = (id: string, note?: string) =>
 /** Reject a vehicle with a reason the courier sees. */
 export const rejectCourierVehicle = (id: string, note: string) =>
   post(`${vehicles}/${encodeURIComponent(id)}/reject`, { note })
+
+// ───────────────────────────── "This isn't my courier" alerts ─────────────────────────────
+
+const concerns = 'api/admin/couriers/concerns'
+
+/** Alerts: open ones oldest first, or closed ones. */
+export const getCourierConcerns = (closed: boolean, page: number, pageSize: number,
+                                   signal?: AbortSignal): Promise<ApiResult<PagedResult<CourierConcernDto>>> =>
+  get<PagedResult<CourierConcernDto>>(withQuery(concerns, { closed, page, pageSize }), signal)
+
+/** How many alerts are open. */
+export const getCourierConcernCount = (signal?: AbortSignal): Promise<ApiResult<number>> =>
+  get<number>(`${concerns}/count`, signal)
+
+/** Dealt with (what you found / did). */
+export const closeCourierConcern = (id: string, note: string) =>
+  post(`${concerns}/${encodeURIComponent(id)}/close`, { note: note || null })

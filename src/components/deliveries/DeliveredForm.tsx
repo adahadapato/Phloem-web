@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import type { DeliveryKind, HandoverMethod } from '../../api/contracts/enums'
-import { markDelivered } from '../../api/services/deliveryService'
+import { currentLocation, markDelivered } from '../../api/services/deliveryService'
 import { Button } from '../ui/Button'
 import { StatusBanner } from '../ui/StatusBanner'
 import styles from './Deliveries.module.css'
@@ -22,12 +22,17 @@ const asksWho = (h: HandoverMethod | null) => h === 'InPerson' || h === 'Neighbo
 
 /**
  * "Delivered": a photo of where it was left (always required; on a phone the button opens the camera), how it was
- * handed over (and which neighbour), and an optional note for the customer. Sends it, then calls `onDone`.
+ * handed over (and which neighbour), the customer's handover PIN when handed over in person (door safety), and an
+ * optional note. The phone's location is added if the courier allows it (staff only). Sends it, then calls `onDone`.
  */
-export function DeliveredForm({ kind, reference, recipient, onDone, onCancel }: {
+export function DeliveredForm({ kind, reference, recipient, doorWord, hasHandoverPin, onDone, onCancel }: {
   kind: DeliveryKind
   reference: string
   recipient?: string
+  /** Door safety: the word the customer asks for at the door. */
+  doorWord?: string | null
+  /** True when the customer has a handover PIN (required for "handed to them"). */
+  hasHandoverPin?: boolean
   onDone: () => void
   onCancel: () => void
 }) {
@@ -36,6 +41,7 @@ export function DeliveredForm({ kind, reference, recipient, onDone, onCancel }: 
   const [handover, setHandover] = useState<HandoverMethod | null>(null)
   const [receivedBy, setReceivedBy] = useState('')
   const [note, setNote] = useState('')
+  const [pin, setPin] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -57,11 +63,18 @@ export function DeliveredForm({ kind, reference, recipient, onDone, onCancel }: 
     if (!photo) { setError('Please take a photo of where you left it.'); return }
     if (!handover) { setError('Please choose how you handed it over.'); return }
     if (handover === 'Neighbour' && !receivedBy.trim()) { setError('Please say which neighbour took it.'); return }
+    if (hasHandoverPin && handover === 'InPerson' && pin.trim().length !== 4) {
+      setError("Ask them for their 4-digit handover PIN (it's in their Phloem app). If nobody can give it, choose another way you left it.")
+      return
+    }
 
     setBusy(true)
     setError(null)
+    // Where the phone is, for Phloem staff if there's ever a dispute (never shown to the customer); fine if refused
+    const location = await currentLocation()
     const result = await markDelivered(kind, reference, {
       photo, handover, receivedBy: asksWho(handover) ? receivedBy : undefined, note,
+      handoverPin: handover === 'InPerson' ? pin : undefined, location,
     })
     setBusy(false)
     if (!result.ok) { setError(result.error.displayMessage); return }
@@ -71,6 +84,11 @@ export function DeliveredForm({ kind, reference, recipient, onDone, onCancel }: 
   return (
     <form className={styles.form} onSubmit={onSubmit} aria-label={`Delivered: ${reference}`} noValidate>
       {recipient && <p className="muted" style={{ margin: 0 }}>For <strong>{recipient}</strong></p>}
+      {doorWord && (
+        <p className={styles.doorWord}>
+          🔑 Door word: <strong>{doorWord}</strong>. Say it when they ask, so they know it's really you.
+        </p>
+      )}
 
       <h3 className={styles.step}>1. Photo of where you left it</h3>
       <label className={styles.drop}>
@@ -108,6 +126,14 @@ export function DeliveredForm({ kind, reference, recipient, onDone, onCancel }: 
         </label>
       )}
 
+      {handover === 'InPerson' && (
+        <label className={styles.field}>
+          Their handover PIN (from their Phloem app)
+          <input value={pin} inputMode="numeric" autoComplete="off" maxLength={4} pattern="[0-9]*"
+                 onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} placeholder="4 digits from their app" />
+        </label>
+      )}
+
       <label className={styles.field}>
         Note for the customer (optional)
         <textarea value={note} maxLength={NOTE_MAX} rows={2} onChange={(e) => setNote(e.target.value)}
@@ -120,7 +146,10 @@ export function DeliveredForm({ kind, reference, recipient, onDone, onCancel }: 
         <Button type="submit" variant="cta" busy={busy} busyText="Sending…">✓ Confirm delivered</Button>
         <Button variant="outline" disabled={busy} onClick={onCancel}>Not yet</Button>
       </div>
-      <span className="muted" style={{ fontSize: 12 }}>Only the customer, the shop and Phloem staff can see the photo.</span>
+      <span className="muted" style={{ fontSize: 12 }}>
+        Only the customer, the shop and Phloem staff can see the photo. Your location at hand-over is kept for Phloem
+        staff only, in case of a problem.
+      </span>
     </form>
   )
 }

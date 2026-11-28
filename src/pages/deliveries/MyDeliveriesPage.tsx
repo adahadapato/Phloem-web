@@ -42,6 +42,13 @@ function DeliveryCard({ job, onDelivered }: { job: DeliveryJobDto; onDelivered: 
 
       <p className="muted" style={{ margin: 0 }}>{job.itemsSummary}</p>
 
+      {!job.deliveredAt && job.doorWord && (
+        <p className={styles.doorWord}>
+          🔑 Door word: <strong>{job.doorWord}</strong>. They'll ask for it before opening.
+          {job.hasHandoverPin && ' When you hand it over, ask for their 4-digit PIN.'}
+        </p>
+      )}
+
       {job.deliveredAt && <p className={styles.done}>✓ {job.handoverSummary ?? 'Delivered'}</p>}
 
       {!job.deliveredAt && !delivering && (
@@ -51,6 +58,7 @@ function DeliveryCard({ job, onDelivered }: { job: DeliveryJobDto; onDelivered: 
       )}
       {!job.deliveredAt && delivering && (
         <DeliveredForm kind={job.kind} reference={job.reference} recipient={job.recipientName}
+                       doorWord={job.doorWord} hasHandoverPin={job.hasHandoverPin}
                        onDone={() => onDelivered(job)} onCancel={() => setDelivering(false)} />
       )}
     </article>

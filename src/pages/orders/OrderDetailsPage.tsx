@@ -6,6 +6,7 @@ import type { OrderDetailsDto } from '../../api/contracts/dtos'
 import { getOrder } from '../../api/services/orderService'
 import { ApiImage } from '../../components/ui/ApiImage'
 import { DeliveryProofCard } from '../../components/deliveries/DeliveryProofCard'
+import { DoorCheckCard } from '../../components/deliveries/DoorCheckCard'
 import { OrderTimeline } from '../../components/orders/OrderTimeline'
 import { Button } from '../../components/ui/Button'
 import { dateTimeText, deliveryWindows } from '../../components/ui/labels'
@@ -147,6 +148,8 @@ export default function OrderDetailsPage() {
             </ol>
           </section>
         )}
+
+        <DoorCheckCard check={order.doorCheck} kind="Order" reference={order.orderNumber} />
 
         <DeliveryProofCard proof={order.deliveryProof} />
 

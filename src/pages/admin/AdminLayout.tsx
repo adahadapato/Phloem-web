@@ -5,7 +5,7 @@ import { Permissions } from '../../api/contracts/permissions'
 import { getContactMessages, getDishSuggestions, getShopStats } from '../../api/services/adminService'
 import { getApprovalCount } from '../../api/services/approvalService'
 import { getModerationCount } from '../../api/services/moderationService'
-import { getCourierRegistrationCount, getCourierVehicleCount } from '../../api/services/courierService'
+import { getCourierConcernCount, getCourierRegistrationCount, getCourierVehicleCount } from '../../api/services/courierService'
 import { getAdminChats } from '../../api/services/chatService'
 import { useSession } from '../../state/SessionContext'
 import styles from './Admin.module.css'
@@ -55,9 +55,10 @@ export default function AdminLayout() {
   const couriers = useQuery({
     queryKey: ['admin', 'couriers', 'count'],
     queryFn: async ({ signal }) => {
-      // Registrations waiting + vehicle changes waiting (a new courier's vehicle is in both; count it once)
-      const [registrations, vehicles] = await Promise.all([getCourierRegistrationCount(signal), getCourierVehicleCount(signal)])
-      return Math.max(unwrap(registrations), unwrap(vehicles))
+      // Registrations + vehicle changes waiting (a new courier's vehicle is in both; count it once) + open alerts
+      const [registrations, vehicles, alerts] = await Promise.all([
+        getCourierRegistrationCount(signal), getCourierVehicleCount(signal), getCourierConcernCount(signal)])
+      return Math.max(unwrap(registrations), unwrap(vehicles)) + unwrap(alerts)
     },
     staleTime: 30_000,
     enabled: hasPermission(Permissions.CouriersManage),

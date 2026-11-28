@@ -96,7 +96,7 @@ export type StaffAction =
   | 'AiCallViewed' | 'SeoEdited' | 'SeoRewritten' | 'ContentApproved' | 'ContentRejected'
   | 'ChatViewed' | 'ChatReportClosed' | 'ReviewHidden' | 'ReviewShown'
   | 'CourierVehicleViewed' | 'CourierVehicleApproved' | 'CourierVehicleRejected'
-  | 'CourierRegistrationViewed' | 'CourierApproved' | 'CourierRejected'
+  | 'CourierRegistrationViewed' | 'CourierApproved' | 'CourierRejected' | 'CourierConcernClosed'
 
 /** A change that needs a second person (same as the API's `PendingChangeKind`). */
 export type PendingChangeKind = 'PublishLegalDocument' | 'ConfirmShopBlock'
@@ -158,3 +158,6 @@ export type CourierDocumentType = 'PassportPhoto' | 'NationalId' | 'DrivingLicen
 
 /** Where a courier registration is (same as the API's `CourierRegistrationStatus`). */
 export type CourierRegistrationStatus = 'Draft' | 'WaitingForStaff' | 'Approved' | 'Rejected'
+
+/** What a "This isn't my courier" alert is about (same as the API's `CourierConcernKind`). */
+export type CourierConcernKind = 'Order' | 'Parcel'

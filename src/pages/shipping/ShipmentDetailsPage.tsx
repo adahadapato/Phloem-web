@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router'
 import { unwrap } from '../../api/apiError'
 import { getMyShipment } from '../../api/services/shipmentService'
 import { DeliveryProofCard } from '../../components/deliveries/DeliveryProofCard'
+import { DoorCheckCard } from '../../components/deliveries/DoorCheckCard'
 import { RateCard } from '../../components/reviews/RateCard'
 import { Button } from '../../components/ui/Button'
 import { arrivalText, dateTimeText, shipmentCategories } from '../../components/ui/labels'
@@ -142,6 +143,8 @@ export default function ShipmentDetailsPage() {
             {s.status === 'OutForDelivery' && s.courierName && !s.isReadyToCollect && <p className="muted">🛵 {s.courierName} is delivering it.</p>}
             <ShipmentTimeline status={s.status} timeline={s.timeline} />
           </section>
+
+          <DoorCheckCard check={s.doorCheck} kind="Parcel" reference={s.trackingNumber} />
 
           <DeliveryProofCard proof={s.deliveryProof} />
 

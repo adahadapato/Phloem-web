@@ -8,6 +8,7 @@ import type {
   PendingChangeKind, PendingChangeStatus, SessionKind, ShipmentItemCategory, ShipmentStatus, StaffAction, VendorDocumentType,
   VendorStatus, ParcelBoxKind, ParcelDelivery, ParcelHandOver, TownSource,
   CourierDocumentType, CourierRegistrationStatus, MobilityType, VehicleAiFinding, VehicleCheckStatus,
+  CourierConcernKind,
 } from './enums'
 
 /** Answer of login, register, two-factor, refresh and Google exchange. */
@@ -360,6 +361,8 @@ export interface OrderDetailsDto {
   canMarkDelivered?: boolean
   /** Every step so far, oldest first, with who did it ("Kofi (courier)"). Missing on an older API. */
   timeline?: OrderEventDto[]
+  /** Door safety (the customer, while it's on its way). */
+  doorCheck?: DoorCheckDto | null
 }
 
 /** One step of an order's timeline. */
@@ -678,6 +681,8 @@ export interface ShipmentDetailsDto {
   fragileCharge?: number
   homePickupCharge?: number
   doorDeliveryCharge?: number
+  /** Door safety (the sender shares it with the recipient while it's on its way). */
+  doorCheck?: DoorCheckDto | null
 }
 
 // ───────────────────────────── Locations ─────────────────────────────
@@ -1220,6 +1225,12 @@ export interface DeliveryProofDto {
   note: string | null
   courierName: string | null
   deliveredAt: string
+  /** The courier typed the customer's handover PIN. */
+  pinConfirmed?: boolean
+  /** Staff pages only: where the courier's phone was at hand-over. */
+  latitude?: number | null
+  longitude?: number | null
+  accuracyMeters?: number | null
 }
 
 /** One entry in "Choose a courier"; `isMe` = the seller's "I'll deliver it myself". */
@@ -1247,6 +1258,10 @@ export interface DeliveryJobDto {
   deliveredAt: string | null
   /** Delivered ones: "Left at the front door". */
   handoverSummary: string | null
+  /** Door safety: the word the customer will ask for at the door; null on older deliveries. */
+  doorWord?: string | null
+  /** True when the customer has a handover PIN to give (needed for "handed to them"). */
+  hasHandoverPin?: boolean
 }
 
 // ───────────────────────────── Staff (Admin → Staff, Job roles, Audit log) ─────────────────────────────
@@ -1806,4 +1821,51 @@ export interface CourierRegistrationDetailsDto {
   problems: string[]
   decidedByName: string | null
   decisionNote: string | null
+}
+
+// ───────────────────────────── Door safety ─────────────────────────────
+
+/** Door safety for the customer while the delivery is on its way (same as the API's `DoorCheckDto`). */
+export interface DoorCheckDto {
+  /** The courier's app shows the same word. Ask for it before opening. */
+  doorWord: string
+  /** Give it to the courier only when you take the delivery from them. */
+  handoverPin: string
+  courier: CourierCardDto | null
+  /** 999 (UK) or 112 (Nigeria, Ghana). */
+  emergencyNumber: string
+}
+
+/** Who is coming (same as the API's `CourierCardDto`). */
+export interface CourierCardDto {
+  firstName: string
+  /** 10-minute link to their passport photograph. */
+  photoUrl: string | null
+  mobilityName: string | null
+  colour: string | null
+  make: string | null
+  registrationNumber: string | null
+}
+
+/** After "This isn't my courier" (same as the API's `CourierConcernRaisedDto`). */
+export interface CourierConcernRaisedDto {
+  message: string
+  emergencyNumber: string
+}
+
+/** An alert on Admin → Couriers → Alerts (same as the API's `CourierConcernDto`). */
+export interface CourierConcernDto {
+  id: string
+  kind: CourierConcernKind
+  reference: string
+  country: Country
+  raisedByName: string
+  raisedByPhone: string | null
+  courierName: string | null
+  note: string | null
+  raisedAtUtc: string
+  isClosed: boolean
+  closedByName: string | null
+  closedAtUtc: string | null
+  staffNote: string | null
 }
