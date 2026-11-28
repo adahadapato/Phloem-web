@@ -69,12 +69,8 @@
   cursor: pointer;
 }
 
-.navGroupHead:hover:not(:disabled) {
+.navGroupHead:hover {
   background: rgb(255 255 255 / 0.08);
-}
-
-.navGroupHead:disabled {
-  cursor: default;
 }
 
 .navGroupHead:focus-visible {
