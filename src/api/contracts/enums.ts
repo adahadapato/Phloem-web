@@ -95,6 +95,8 @@ export type StaffAction =
   | 'ShopBlocked' | 'ShopUnblocked' | 'OrderViewed' | 'AiPromptSaved' | 'AiPromptRestored' | 'AiPromptReset'
   | 'AiCallViewed' | 'SeoEdited' | 'SeoRewritten' | 'ContentApproved' | 'ContentRejected'
   | 'ChatViewed' | 'ChatReportClosed' | 'ReviewHidden' | 'ReviewShown'
+  | 'CourierVehicleViewed' | 'CourierVehicleApproved' | 'CourierVehicleRejected'
+  | 'CourierRegistrationViewed' | 'CourierApproved' | 'CourierRejected'
 
 /** A change that needs a second person (same as the API's `PendingChangeKind`). */
 export type PendingChangeKind = 'PublishLegalDocument' | 'ConfirmShopBlock'
@@ -141,3 +143,18 @@ export type ChatRole = 'Customer' | 'Seller'
 
 /** How strict a sign-in is (API `SessionKind`): Buyer as before; Seller (sellers, couriers) and Staff (admins, staff). */
 export type SessionKind = 'Buyer' | 'Seller' | 'Staff'
+
+/** How a courier gets around (same as the API's `MobilityType`). */
+export type MobilityType = 'OnFoot' | 'Bicycle' | 'EBike' | 'Motorbike' | 'Keke' | 'Car' | 'Van'
+
+/** Where a courier's vehicle details are (same as the API's `VehicleCheckStatus`). */
+export type VehicleCheckStatus = 'WaitingForStaff' | 'Approved' | 'Rejected' | 'Replaced'
+
+/** What the AI vehicle check found (same as the API's `VehicleAiFinding`); advice, never a decision. */
+export type VehicleAiFinding = 'LooksRight' | 'NeedsLook' | 'NotChecked' | 'NothingToCheck'
+
+/** A courier's registration documents (same as the API's `CourierDocumentType`). */
+export type CourierDocumentType = 'PassportPhoto' | 'NationalId' | 'DrivingLicence'
+
+/** Where a courier registration is (same as the API's `CourierRegistrationStatus`). */
+export type CourierRegistrationStatus = 'Draft' | 'WaitingForStaff' | 'Approved' | 'Rejected'

@@ -21,6 +21,7 @@ export const Permissions = {
   OrdersView: 'orders.view',
   ParcelsManage: 'parcels.manage',
   ParcelsSettings: 'parcels.settings',
+  CouriersManage: 'couriers.manage',
   ContactRead: 'contact.read',
   EmailsRead: 'emails.read',
   EmailsReply: 'emails.reply',
@@ -68,6 +69,12 @@ export const permissionGroups: { title: string; items: { permission: string; nam
     items: [
       { permission: Permissions.ParcelsManage, name: 'Parcels', about: 'Receive and weigh parcels, move them along, pick couriers.' },
       { permission: Permissions.ParcelsSettings, name: 'Routes & rules', about: 'Routes, prices, hubs and what can be sent.' },
+    ],
+  },
+  {
+    title: 'Couriers',
+    items: [
+      { permission: Permissions.CouriersManage, name: 'Couriers', about: 'Check courier registrations (ID documents, vehicle photos) and approve or reject them.' },
     ],
   },
   {

@@ -4,7 +4,8 @@ import { Button } from '../ui/Button'
 import styles from './Deliveries.module.css'
 
 /**
- * "Who's delivering it?": a list of couriers (for sellers, "I'll deliver it myself" first) and a button. Used for
+ * "Who's delivering it?": a list of approved couriers (for sellers approved as couriers, "I'll deliver it myself"
+ * first) and a button. Used for
  * "Send out", "Out for delivery" and "Change courier".
  */
 export function CourierPicker({ couriers, loading, label, busy, onPick, onCancel }: {
@@ -23,7 +24,8 @@ export function CourierPicker({ couriers, loading, label, busy, onPick, onCancel
   if (list.length === 0) {
     return (
       <p className="muted">
-        Nobody has the Courier role in this country yet. An admin can give it on Admin → Users.
+        No approved couriers in this country yet. Couriers (and sellers who want to deliver their own orders)
+        register in the Phloem app: My account → Become a courier. Staff approve them on Admin → Couriers.
       </p>
     )
   }

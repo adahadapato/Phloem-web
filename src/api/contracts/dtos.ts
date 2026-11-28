@@ -7,6 +7,7 @@ import type {
   DeliveryKind, DishCategory, DocumentStatus, HandoverMethod, LegalDocumentType, OrderActorKind, OrderEventKind, OrderStatus, SeoPageKind, SeoPageStatus, ParcelItemRuleKind,
   PendingChangeKind, PendingChangeStatus, SessionKind, ShipmentItemCategory, ShipmentStatus, StaffAction, VendorDocumentType,
   VendorStatus, ParcelBoxKind, ParcelDelivery, ParcelHandOver, TownSource,
+  CourierDocumentType, CourierRegistrationStatus, MobilityType, VehicleAiFinding, VehicleCheckStatus,
 } from './enums'
 
 /** Answer of login, register, two-factor, refresh and Google exchange. */
@@ -1698,4 +1699,111 @@ export interface AdminReviewDto {
   status: ReviewStatus
   staffNote: string | null
   writtenAt: string
+}
+
+// ───────────────────────────── Couriers (registration, vehicle check) ─────────────────────────────
+
+/** A person, by Id and name (same as the API's `PersonRefDto`). */
+export interface PersonRefDto {
+  userId: string
+  name: string
+}
+
+/** A courier's own vehicle details (same as the API's `MyVehicleDto`). */
+export interface MyVehicleDto {
+  id: string
+  mobility: MobilityType
+  mobilityName: string
+  registrationNumber: string | null
+  make: string | null
+  colour: string | null
+  /** 15-minute links. */
+  frontPhotoUrl: string | null
+  sidePhotoUrl: string | null
+  status: VehicleCheckStatus
+  message: string
+  /** Things the courier can fix now. */
+  hints: string[]
+  staffNote: string | null
+  submittedAtUtc: string
+}
+
+/** A row on Admin → Couriers → Vehicles (same as the API's `CourierVehicleSummaryDto`). */
+export interface CourierVehicleSummaryDto {
+  id: string
+  userId: string
+  courierName: string
+  country: Country
+  mobility: MobilityType
+  mobilityName: string
+  registrationNumber: string | null
+  status: VehicleCheckStatus
+  finding: VehicleAiFinding
+  findingText: string
+  submittedAtUtc: string
+}
+
+/** One vehicle with photos and the AI check (same as the API's `CourierVehicleDetailsDto`). */
+export interface CourierVehicleDetailsDto {
+  summary: CourierVehicleSummaryDto
+  make: string | null
+  colour: string | null
+  frontPhotoUrl: string | null
+  sidePhotoUrl: string | null
+  aiVehicleType: string | null
+  aiPlateText: string | null
+  typeMatches: boolean | null
+  plateMatches: boolean | null
+  looksLikeRealPhoto: boolean | null
+  aiReason: string | null
+  aiCallId: string | null
+  problems: string[]
+  photoAlsoUsedBy: PersonRefDto | null
+  registrationAlsoUsedBy: PersonRefDto | null
+  decidedByName: string | null
+  decidedAtUtc: string | null
+  staffNote: string | null
+}
+
+/** A row on Admin → Couriers → Registrations (same as the API's `CourierRegistrationSummaryDto`). */
+export interface CourierRegistrationSummaryDto {
+  id: string
+  userId: string
+  name: string
+  country: Country
+  status: CourierRegistrationStatus
+  mobility: MobilityType | null
+  mobilityName: string | null
+  vehicleFinding: VehicleAiFinding | null
+  vehicleFindingText: string | null
+  submittedAtUtc: string | null
+  decidedAtUtc: string | null
+}
+
+/** One document for staff (same as the API's `StaffCourierDocumentDto`). */
+export interface StaffCourierDocumentDto {
+  type: CourierDocumentType
+  name: string
+  number: string | null
+  /** 10-minute link. */
+  fileUrl: string
+  contentType: string
+  status: DocumentStatus
+  rejectionReason: string | null
+  uploadedAtUtc: string
+  numberAlsoUsedBy: PersonRefDto | null
+}
+
+/** One registration for staff (same as the API's `CourierRegistrationDetailsDto`). Opening it is audited. */
+export interface CourierRegistrationDetailsDto {
+  summary: CourierRegistrationSummaryDto
+  email: string | null
+  phone: string | null
+  dateOfBirth: string | null
+  age: number | null
+  vehicle: CourierVehicleDetailsDto | null
+  documents: StaffCourierDocumentDto[]
+  problems: string[]
+  decidedByName: string | null
+  decisionNote: string | null
 }

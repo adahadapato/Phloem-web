@@ -5,6 +5,7 @@ import { Permissions } from '../../api/contracts/permissions'
 import { getContactMessages, getDishSuggestions, getShopStats } from '../../api/services/adminService'
 import { getApprovalCount } from '../../api/services/approvalService'
 import { getModerationCount } from '../../api/services/moderationService'
+import { getCourierRegistrationCount, getCourierVehicleCount } from '../../api/services/courierService'
 import { getAdminChats } from '../../api/services/chatService'
 import { useSession } from '../../state/SessionContext'
 import styles from './Admin.module.css'
@@ -16,7 +17,7 @@ import { ADMIN_MENU, APPROVALS, menuTarget, pagePermission } from './adminAccess
  *
  * Everyone sees only the pages their permissions open (owners see everything): the backend sends the permissions
  * with the sign-in, and the API still checks every call. Opening a page you can't use takes you to your first page.
- * Shops, Dish names, Contact messages and Approvals show how many wait.
+ * Shops, Couriers, Dish names, Contact messages and Approvals show how many wait.
  */
 export default function AdminLayout() {
   const { isAdmin, hasPermission } = useSession()
@@ -51,6 +52,16 @@ export default function AdminLayout() {
     staleTime: 30_000,
     enabled: hasPermission(Permissions.ShopsManage),
   })
+  const couriers = useQuery({
+    queryKey: ['admin', 'couriers', 'count'],
+    queryFn: async ({ signal }) => {
+      // Registrations waiting + vehicle changes waiting (a new courier's vehicle is in both; count it once)
+      const [registrations, vehicles] = await Promise.all([getCourierRegistrationCount(signal), getCourierVehicleCount(signal)])
+      return Math.max(unwrap(registrations), unwrap(vehicles))
+    },
+    staleTime: 30_000,
+    enabled: hasPermission(Permissions.CouriersManage),
+  })
   const reportedChats = useQuery({
     queryKey: ['admin', 'chats', 'reported', 'count'],
     queryFn: async ({ signal }) => unwrap(await getAdminChats(true, 1, 1, signal)).totalCount,
@@ -60,6 +71,7 @@ export default function AdminLayout() {
   const counts: Record<string, number> = {
     '/admin/chats': reportedChats.data ?? 0,
     '/admin/moderation': moderation.data ?? 0,
+    '/admin/couriers': couriers.data ?? 0,
     '/admin/approvals': approvals.data ?? 0,
     '/admin/shops': stats.data?.pendingApproval ?? 0,
     '/admin/dishes': suggestions.data?.length ?? 0,

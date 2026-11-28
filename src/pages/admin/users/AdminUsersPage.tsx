@@ -228,6 +228,7 @@ export default function AdminUsersPage() {
                               !!u.isYou && r.role === Roles.Admin && has ? "You can't remove your own Admin role. Another admin has to."
                               : !isAdmin && r.role === Roles.Admin ? 'Only owners can give or take Admin.'
                               : !isAdmin && u.isYou ? "You can't change your own roles. Ask an owner."
+                              : r.role === Roles.Courier && !has ? 'Couriers are approved on Admin → Couriers after their documents and vehicle are checked.'
                               : null
                             return (
                               <li key={r.role}>

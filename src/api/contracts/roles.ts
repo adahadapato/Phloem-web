@@ -40,7 +40,7 @@ export const jobRoles: { role: Role; name: string; about: string }[] = [
 export const assignableRoles: { role: Role; name: string; about: string }[] = [
   { role: Roles.Admin, name: 'Admin (owner)', about: 'Everything, in every country. Only owners can give this.' },
   ...jobRoles,
-  { role: Roles.Courier, name: 'Courier', about: 'Delivers food orders and parcels, with a photo as proof.' },
+  { role: Roles.Courier, name: 'Courier', about: 'Delivers food orders and parcels. Given on Admin → Couriers after checks; can be taken away here.' },
 ]
 
 /** A role as people read it: "ShipmentManager" → "Parcel hub". */
